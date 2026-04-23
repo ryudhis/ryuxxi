@@ -24,6 +24,12 @@ export function validateGapRule(allSeats: Seat[], selectedSeatIds: string[]): { 
     // Sort seats by number
     const rowSeats = seatsByRow[row].sort((a, b) => a.number - b.number);
     
+    // Only check rows where the user has selected seats
+    const hasSelectedSeatInRow = rowSeats.some(seat => selectedSeatIds.includes(seat.id));
+    if (!hasSelectedSeatInRow) {
+      continue;
+    }
+    
     // Create an array representing the final state of the row if this selection goes through
     // true = occupied (booked or selected), false = available
     const occupiedState = rowSeats.map(seat => {
@@ -40,17 +46,20 @@ export function validateGapRule(allSeats: Seat[], selectedSeatIds: string[]): { 
       const isCurrentEmpty = !occupiedState[i];
       if (isCurrentEmpty) {
         // Determine what is to the left and right
-        // If it's at the edge (index -1 or length), we treat the "wall" as occupied for the sake of the gap rule
-        // because an empty seat between a wall and an occupied seat is a trapped single seat.
-        // Wait, does the gap rule apply to edges?
-        // "leave exactly one empty seat trapped between occupied seats"
-        // Usually, a single empty seat next to the aisle/wall IS considered trapped in strict cinema systems.
-        // Let's implement it: "wall" is considered occupied.
         const leftOccupied = i === 0 ? true : occupiedState[i - 1];
         const rightOccupied = i === occupiedState.length - 1 ? true : occupiedState[i + 1];
 
         if (leftOccupied && rightOccupied) {
           // It's a gap of exactly one!
+          // Check if this gap was pre-existing (both left and right were already occupied before this selection)
+          const leftWasBooked = i === 0 ? true : rowSeats[i - 1].status === "booked";
+          const rightWasBooked = i === occupiedState.length - 1 ? true : rowSeats[i + 1].status === "booked";
+          
+          if (leftWasBooked && rightWasBooked) {
+            // This gap existed before the current selection, ignore it
+            continue;
+          }
+
           const trappedSeat = rowSeats[i];
           return {
             isValid: false,
