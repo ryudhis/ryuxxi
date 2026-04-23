@@ -1,26 +1,36 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-background: #FAF9F6;
+  --color-foreground: #333333;
+  
+  --color-primary: #8C7A6B;
+  --color-primary-foreground: #FFFFFF;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-card: #FFFFFF;
+  --color-card-foreground: #333333;
+
+  --color-border: #E5E0D8;
+  
+  --color-muted: #F2EFE9;
+  --color-muted-foreground: #736B63;
+
+  --color-accent: #D9CBB8;
+  --color-accent-foreground: #333333;
+
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #f8fafc;
+
+  --font-sans: var(--font-inter);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans), sans-serif;
+}
+
+/* Base resets for inputs and buttons if needed */
+input, button {
+  font-family: inherit;
 }
