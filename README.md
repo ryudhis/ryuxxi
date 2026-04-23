@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cinema Ticket Booking System
 
-## Getting Started
+A full-stack, Next.js 14+ (App Router) cinema ticket booking web application built with strict separation of concerns, modern "Warm Minimalism" aesthetic, and an in-memory database mock.
 
-First, run the development server:
+## Architectural Trade-offs & Decisions
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. **In-Memory Mock Database**: 
+   Since a real database was not provided, data is loaded from `dummy/*.json` into a global state (`lib/db.ts`). This allows persistence across hot-reloads during Next.js development server running.
+2. **Server-Side API Business Logic**: 
+   All critical business logic like dynamic pricing and "Gap Rule" validation are fully enforced on the server-side via API routes (`/api/bookings`, etc.) to prevent malicious payloads from the client.
+3. **Session Management**: 
+   Since we have a mock DB, session management utilizes a simple HTTP-only cookie (`session_user_id`) to track the logged-in user. This allows smooth server-side and client-side authentication checks.
+4. **Isomorphic Utility Logic**:
+   The `lib/pricing.ts` and `lib/gapRule.ts` functions are built isomorphically, allowing the client-side to do instantaneous "real-time" previews of pricing and gap rule checks before sending the final request to the identical server-side logic for strict validation.
+5. **State Management**:
+   Zustand is utilized (`useAuthStore`, `useBookingStore`) due to its minimalistic boilerplate compared to Redux, which makes managing global app state extremely efficient in smaller Next.js projects.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Warm Minimalism Palette
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The UI utilizes a "Warm Minimalism" aesthetic strictly configured through Tailwind CSS v4 variables in `globals.css`:
+- **Background (Soft Cream)**: `#FAF9F6`
+- **Text (Charcoal)**: `#333333`
+- **Primary (Warm Taupe)**: `#8C7A6B`
+- **Primary Foreground**: `#FFFFFF`
+- **Card**: `#FFFFFF`
+- **Border**: `#E5E0D8`
+- **Muted**: `#F2EFE9`
+- **Muted Foreground**: `#736B63`
+- **Accent**: `#D9CBB8`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Typography**: `Inter` from Google Fonts.
 
-## Learn More
+## Icon Library
+Icons are sourced exclusively from **[Lucide React](https://lucide.dev/)**. Emojis and raw SVGs are explicitly avoided in the UI.
 
-To learn more about Next.js, take a look at the following resources:
+## Setup Instructions
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+2. **Run the development server:**
+   ```bash
+   npm run dev
+   ```
+3. **Open the browser:**
+   Navigate to `http://localhost:3000`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+*Note: You can log in using any username from `dummy/users.json` (e.g., username: `rina`, password: `rina123`).*
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Future Improvements
+- **Database Integration**: Swap the `lib/db.ts` mock for a real ORM like Prisma paired with PostgreSQL.
+- **Robust Auth**: Implement NextAuth.js (Auth.js) with JWTs and proper password hashing (bcrypt).
+- **Payment Gateway**: Integrate Stripe or Midtrans for handling actual transactions in the `app/api/bookings` endpoint.
+- **Real-time Seat Updates**: Integrate WebSockets or Server-Sent Events (SSE) to update the seat map live if multiple users are booking simultaneously.

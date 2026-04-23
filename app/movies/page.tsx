@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { Movie } from "@/lib/types";
 import { Input } from "@/components/ui/Input";
-import { Search, Clock, Star } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Search, Clock, Star, Film } from "lucide-react";
 import Link from "next/link";
 
 const GENRES = ["All", "Action", "Drama", "Sci-Fi", "Comedy", "Horror"];
